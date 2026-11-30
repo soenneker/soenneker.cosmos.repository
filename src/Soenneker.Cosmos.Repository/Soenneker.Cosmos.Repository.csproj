@@ -46,16 +46,16 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.ConcurrentProcessing.Executor" Version="11.0.396" />
-        <PackageReference Include="Soenneker.Constants.Data" Version="11.0.669" />
-        <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2650" />
+        <PackageReference Include="Soenneker.Constants.Data" Version="11.0.670" />
+        <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2651" />
         <PackageReference Include="Soenneker.Cosmos.Linq" Version="11.0.29" />
-        <PackageReference Include="Soenneker.Cosmos.RequestOptions" Version="11.0.202" />
-        <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2668" />
-        <PackageReference Include="Soenneker.Dtos.IdNamePair" Version="11.0.752" />
-        <PackageReference Include="Soenneker.Dtos.IdPartitionPair" Version="11.0.757" />
-        <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2559" />
+        <PackageReference Include="Soenneker.Cosmos.RequestOptions" Version="11.0.203" />
+        <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2669" />
+        <PackageReference Include="Soenneker.Dtos.IdNamePair" Version="11.0.753" />
+        <PackageReference Include="Soenneker.Dtos.IdPartitionPair" Version="11.0.758" />
+        <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2562" />
         <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2802" />
-        <PackageReference Include="Soenneker.Utils.Method" Version="11.0.478" />
-        <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1868" />
+        <PackageReference Include="Soenneker.Utils.Method" Version="11.0.479" />
+        <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1869" />
     </ItemGroup>
 </Project>
