@@ -47,7 +47,7 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.ConcurrentProcessing.Executor" Version="11.0.396" />
         <PackageReference Include="Soenneker.Constants.Data" Version="11.0.669" />
-        <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2648" />
+        <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2650" />
         <PackageReference Include="Soenneker.Cosmos.Linq" Version="11.0.29" />
         <PackageReference Include="Soenneker.Cosmos.RequestOptions" Version="11.0.202" />
         <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2668" />
