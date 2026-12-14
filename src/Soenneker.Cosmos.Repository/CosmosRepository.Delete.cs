@@ -56,7 +56,8 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         await DeleteIds(ids, delayMs, useQueue, writeOptions, cancellationToken: cancellationToken)
             .NoSync();
 
-        Logger.LogDebug("-- COSMOS: Finished {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+        if (Logger.IsEnabled(LogLevel.Debug))
+            Logger.LogDebug("-- COSMOS: Finished {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
     }
 
     public async ValueTask DeleteItems(IQueryable<TDocument> query, double? delayMs = null, bool useQueue = false,
