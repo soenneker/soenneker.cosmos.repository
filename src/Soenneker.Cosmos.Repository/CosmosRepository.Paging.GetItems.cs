@@ -25,7 +25,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             .NoSync();
 
         // OrderBy is required for paging
-        query = query.OrderByDescending(static c => c.CreatedAt);
+        query = query.OrderByDescending(_createdAt);
 
         // Directly return the result from GetItemsPaged
         return await GetItemsPaged(query, cancellationToken: cancellationToken)

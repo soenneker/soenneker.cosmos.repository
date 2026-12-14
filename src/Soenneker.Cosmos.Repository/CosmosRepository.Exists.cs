@@ -43,7 +43,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         query = query.WithNullSemantics();
 
-        using FeedIterator<int> iterator = query.Select(static _ => 1).Take(1)
+        using FeedIterator<int> iterator = query.Select(_existsProjection).Take(1)
                                                       .ToFeedIterator();
 
         return await HasAnyResults(iterator, cancellationToken).NoSync();

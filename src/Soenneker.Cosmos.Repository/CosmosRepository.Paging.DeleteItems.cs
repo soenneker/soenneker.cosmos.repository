@@ -31,9 +31,9 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         TimeSpan? delay = delayMs.HasValue ? TimeSpan.FromMilliseconds(delayMs.Value) : null;
 
         IQueryable<TDocument> query = await BuildPagedQueryable(pageSize, cancellationToken: cancellationToken).NoSync();
-        query = query.OrderBy(static c => c.CreatedAt);
+        query = query.OrderBy(_createdAt);
 
-        IQueryable<IdOnlyProjection> projected = query.Select(static c => new IdOnlyProjection(c.DocumentId!, c.PartitionKey!));
+        IQueryable<IdOnlyProjection> projected = query.Select(_idOnly);
 
         await ExecuteOnGetItemsPaged(projected, async results =>
         {
@@ -99,8 +99,8 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken).NoSync();
         IQueryable<TDocument> query = await BuildPagedQueryable(pageSize, cancellationToken: cancellationToken).NoSync();
-        IQueryable<IdOnlyProjection> projected = query.OrderBy(static c => c.CreatedAt)
-                                                       .Select(static c => new IdOnlyProjection(c.DocumentId!, c.PartitionKey!));
+        IQueryable<IdOnlyProjection> projected = query.OrderBy(_createdAt)
+                                                       .Select(_idOnly);
         var executor = new ConcurrentProcessingExecutor(maxConcurrency, Logger);
 
         await ExecuteOnGetItemsPaged(projected, async results =>

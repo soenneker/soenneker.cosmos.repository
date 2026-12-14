@@ -128,7 +128,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         IQueryable<TDocument> query = await BuildQueryable(GetSingleItemQueryOptions(readOptions), cancellationToken: cancellationToken).NoSync();
 
-        query = query.OrderBy(static x => x.CreatedAt);
+        query = query.OrderBy(_createdAt);
 
         return await GetItem(query, cancellationToken: cancellationToken).NoSync();
     }
@@ -137,7 +137,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         IQueryable<TDocument> query = await BuildQueryable(GetSingleItemQueryOptions(readOptions), cancellationToken: cancellationToken).NoSync();
 
-        query = query.OrderByDescending(static x => x.CreatedAt);
+        query = query.OrderByDescending(_createdAt);
 
         return await GetItem(query, cancellationToken: cancellationToken).NoSync();
     }

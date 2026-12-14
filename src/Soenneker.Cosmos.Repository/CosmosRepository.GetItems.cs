@@ -10,6 +10,7 @@ using Soenneker.Utils.Method;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,6 +18,16 @@ namespace Soenneker.Cosmos.Repository;
 
 public abstract partial class CosmosRepository<TDocument> where TDocument : Document
 {
+    private static readonly Expression<Func<TDocument, DateTimeOffset>> _createdAt = static doc => doc.CreatedAt;
+    private static readonly Expression<Func<TDocument, int>> _existsProjection = static _ => 1;
+    private static readonly Expression<Func<TDocument, string>> _partitionKey = static doc => doc.PartitionKey!;
+    private static readonly Expression<Func<TDocument, IdPartitionPair>> _idPair = static doc => new IdPartitionPair
+    {
+        Id = doc.DocumentId!,
+        PartitionKey = doc.PartitionKey!
+    };
+    private static readonly Expression<Func<TDocument, IdOnlyProjection>> _idOnly = static doc => new IdOnlyProjection(doc.DocumentId!, doc.PartitionKey!);
+
     public virtual async ValueTask<List<TDocument>> GetAll(double? delayMs = null,
         CosmosReadOptions? readOptions = null, CancellationToken cancellationToken = default)
     {
@@ -177,37 +188,12 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         TimeSpan? delay = delayMs.HasValue ? TimeSpan.FromMilliseconds(delayMs.Value) : null;
 
-        var results = new List<IdPartitionPair>();
-
-        while (it.HasMoreResults)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            FeedResponse<IdPartitionPair> page = await it.ReadNextAsync(cancellationToken)
-                                                         .NoSync();
-            int pageCount = page.Count;
-
-            if (pageCount > 0)
-            {
-                results.EnsureCapacity(results.Count + pageCount);
-                results.AddRange(page.Resource);
-
-                if (delay.HasValue)
-                    await DelayUtil.Delay(delay.Value, null, cancellationToken)
-                                   .NoSync();
-            }
-        }
-
-        return results;
+        return await DrainIterator(it, delay, cancellationToken).NoSync();
     }
 
     public ValueTask<List<IdPartitionPair>> GetIds(IQueryable<TDocument> query, double? delayMs = null, CancellationToken cancellationToken = default)
     {
-        IQueryable<IdPartitionPair> idQueryable = query.Select(static d => new IdPartitionPair
-        {
-            Id = d.DocumentId!,
-            PartitionKey = d.PartitionKey!
-        });
+        IQueryable<IdPartitionPair> idQueryable = query.Select(_idPair);
 
         return GetItems(idQueryable, delayMs, cancellationToken: cancellationToken);
     }
@@ -229,7 +215,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
     public ValueTask<List<string>> GetPartitionKeys(IQueryable<TDocument> query, double? delayMs = null, CancellationToken cancellationToken = default)
     {
-        IQueryable<string> idQueryable = query.Select(static d => d.PartitionKey!)
+        IQueryable<string> idQueryable = query.Select(_partitionKey)
                                               .Distinct();
 
         return GetItems(idQueryable, delayMs, cancellationToken: cancellationToken);
@@ -252,7 +238,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
     private static async ValueTask<List<T>> DrainIterator<T>(FeedIterator<T> iterator, TimeSpan? interPageDelay, CancellationToken cancellationToken)
     {
-        var results = new List<T>();
+        List<T>? results = null;
 
         while (iterator.HasMoreResults)
         {
@@ -264,8 +250,13 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
             if (pageCount > 0)
             {
-                results.EnsureCapacity(results.Count + pageCount);
-                results.AddRange(page.Resource);
+                if (results is null && !iterator.HasMoreResults && page.Resource is List<T> list)
+                    results = list;
+                else
+                {
+                    results ??= new List<T>(pageCount);
+                    results.AddRange(page.Resource);
+                }
 
                 if (interPageDelay.HasValue)
                     await DelayUtil.Delay(interPageDelay.Value, null, cancellationToken)
@@ -273,7 +264,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             }
         }
 
-        return results;
+        return results ?? [];
     }
 
     public virtual async ValueTask<List<TDocument>> GetItemsBetween(DateTimeOffset startAt, DateTimeOffset endAt, double? delayMs = null,
