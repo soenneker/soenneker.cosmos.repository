@@ -10,6 +10,8 @@ using Soenneker.Extensions.ValueTask;
 using Soenneker.Utils.Method;
 using System;
 using System.IO;
+using System.Net;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,6 +19,36 @@ namespace Soenneker.Cosmos.Repository;
 
 public abstract partial class CosmosRepository<TDocument> where TDocument : Document
 {
+    public virtual async ValueTask<bool> TryAdd(TDocument document, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (document is Soenneker.Documents.Audit.AuditDocument)
+            throw new NotSupportedException("Audit records may not be added explicitly.");
+
+        if (document.PartitionKey.IsNullOrWhiteSpace() || document.DocumentId.IsNullOrWhiteSpace())
+            throw new InvalidOperationException("DocumentId and PartitionKey must be present before storing a document.");
+
+        Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken).NoSync();
+        using (MemoryStream content = _memoryStreamUtil.GetSync(cancellationToken))
+        {
+            JsonSerializer.Serialize(content, document, _jsonOptions.GetTypeInfo(typeof(TDocument)));
+            content.Position = 0;
+
+            using ResponseMessage response = await container.CreateItemStreamAsync(content, new PartitionKey(document.PartitionKey),
+                CosmosRequestOptions.ExcludeResponse, cancellationToken).NoSync();
+
+            if (response.StatusCode == HttpStatusCode.Conflict)
+                return false;
+
+            response.EnsureSuccessStatusCode();
+        }
+
+        if (AuditEnabled)
+            await CreateAuditItem(CrudEventType.Create, document.Id!, document, cancellationToken).NoSync();
+
+        return true;
+    }
+
     public virtual ValueTask<string> AddItem(TDocument document, bool useQueue = false, bool excludeResponse = false,
         CancellationToken cancellationToken = default)
     {

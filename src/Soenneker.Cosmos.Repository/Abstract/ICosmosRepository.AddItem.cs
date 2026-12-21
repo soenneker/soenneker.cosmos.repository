@@ -9,6 +9,12 @@ namespace Soenneker.Cosmos.Repository.Abstract;
 public partial interface ICosmosRepository<TDocument> where TDocument : class
 {
     /// <summary>
+    /// Attempts a single create without reading the document or requesting a response body.
+    /// Returns true on creation and false on a Cosmos conflict (409). Other failures propagate.
+    /// </summary>
+    ValueTask<bool> TryAdd(TDocument document, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Will throw exception if item id already exists
     /// </summary>
     /// <param name="document">Document to read, persist, or update.</param>

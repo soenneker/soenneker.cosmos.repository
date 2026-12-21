@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -22,6 +23,25 @@ namespace Soenneker.Cosmos.Repository.Tests;
 
 public partial class PerformanceRegressionTests
 {
+    [Test]
+    public async ValueTask TryAddUsesOneCreatePerAttemptWithoutRetrievingTheDocument(CancellationToken cancellationToken)
+    {
+        var container = new Mock<Microsoft.Azure.Cosmos.Container>(MockBehavior.Strict);
+        container.SetupSequence(c => c.CreateItemStreamAsync(It.IsAny<Stream>(), new PartitionKey("pk"),
+                It.Is<ItemRequestOptions>(o => o.EnableContentResponseOnWrite == false), cancellationToken))
+            .ReturnsAsync(new ResponseMessage(HttpStatusCode.Created))
+            .ReturnsAsync(new ResponseMessage(HttpStatusCode.Conflict))
+            .ReturnsAsync(new ResponseMessage(HttpStatusCode.ServiceUnavailable));
+        var repository = CreateRepository(container.Object);
+        var document = new TestDocument { PartitionKey = "pk", DocumentId = "one" };
+
+        (await repository.TryAdd(document, cancellationToken)).Should().BeTrue();
+        (await repository.TryAdd(document, cancellationToken)).Should().BeFalse();
+        Func<Task> unavailable = async () => await repository.TryAdd(document, cancellationToken);
+        await unavailable.Should().ThrowAsync<CosmosException>();
+        container.Invocations.Count.Should().Be(3);
+    }
+
     [Test]
     public async ValueTask ParallelAddsProcessEveryDocumentOnce(CancellationToken cancellationToken)
     {
@@ -197,10 +217,17 @@ public partial class PerformanceRegressionTests
     }
 
     public sealed class TestDocument : Document { public bool Updated { get; set; } }
+    private static IMemoryStreamUtil CreateStreams()
+    {
+        var streams = new Mock<IMemoryStreamUtil>();
+        streams.Setup(s => s.GetSync(It.IsAny<CancellationToken>())).Returns(() => new MemoryStream());
+        return streams.Object;
+    }
+
     private sealed class TestRepository(ICosmosContainerUtil util, CosmosReadOptions? readOptions = null,
         CosmosWriteOptions? writeOptions = null, IBackgroundQueue? backgroundQueue = null) : CosmosRepository<TestDocument>(util,
         new ConfigurationBuilder().Build(), NullLogger<CosmosRepository<TestDocument>>.Instance,
-        Mock.Of<IUserContext>(), backgroundQueue ?? Mock.Of<IBackgroundQueue>(), Mock.Of<IMemoryStreamUtil>())
+        Mock.Of<IUserContext>(), backgroundQueue ?? Mock.Of<IBackgroundQueue>(), CreateStreams())
     {
         public override string ContainerName => "test";
         public override bool AuditEnabled => false;

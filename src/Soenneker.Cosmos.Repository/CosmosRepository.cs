@@ -23,6 +23,7 @@ namespace Soenneker.Cosmos.Repository;
 
 public abstract partial class CosmosRepository<TDocument> : ICosmosRepository<TDocument>, ICosmosRepositoryContext where TDocument : Document
 {
+    private readonly IMemoryStreamUtil _memoryStreamUtil;
     private readonly JsonSerializerOptions _jsonOptions;
 
     private const int _documentIdBatchSize = 50;
@@ -84,7 +85,7 @@ public abstract partial class CosmosRepository<TDocument> : ICosmosRepository<TD
         Logger = logger;
         _userContext = userContext;
         _backgroundQueue = backgroundQueue;
-        _ = memoryStreamUtil;
+        _memoryStreamUtil = memoryStreamUtil;
 
         _log = config.GetValue<bool>("Azure:Cosmos:Log");
         _auditLog = config.GetValue<bool>("Azure:Cosmos:AuditLog");
