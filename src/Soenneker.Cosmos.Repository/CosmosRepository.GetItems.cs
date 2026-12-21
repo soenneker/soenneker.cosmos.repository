@@ -109,12 +109,12 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken)
             .NoSync();
 
-        var items = new List<(string id, PartitionKey pk)>(count);
+        var items = new (string id, PartitionKey pk)[count];
 
         for (var i = 0; i < count; i++)
         {
             IdPartitionPair pair = pairs[i];
-            items.Add((pair.Id, new PartitionKey(pair.PartitionKey)));
+            items[i] = (pair.Id, new PartitionKey(pair.PartitionKey));
         }
 
         FeedResponse<TDocument> response = await container.ReadManyItemsAsync<TDocument>(items, readManyRequestOptions: (readOptions ?? DefaultReadOptions)?.ToReadManyRequestOptions(), cancellationToken: cancellationToken)
@@ -132,13 +132,13 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             return [];
 
         Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken).NoSync();
-        var items = new List<(string id, PartitionKey pk)>(count);
+        var items = new (string id, PartitionKey pk)[count];
 
         for (var i = 0; i < count; i++)
         {
             IdNamePair pair = pairs[i];
 
-            items.Add((pair.Id, new PartitionKey(pair.Id)));
+            items[i] = (pair.Id, new PartitionKey(pair.Id));
         }
 
         FeedResponse<TDocument> response = await container.ReadManyItemsAsync<TDocument>(items, readManyRequestOptions: (readOptions ?? DefaultReadOptions)?.ToReadManyRequestOptions(), cancellationToken: cancellationToken).NoSync();

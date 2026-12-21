@@ -59,17 +59,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         if (response.Count == 0)
             return ([], response.ContinuationToken);
 
-        if (response.Resource is List<TDocument> list)
-            return (list, response.ContinuationToken);
-
-        var items = new List<TDocument>(response.Count);
-
-        foreach (TDocument item in response)
-        {
-            items.Add(item);
-        }
-
-        return (items, response.ContinuationToken);
+        return (MaterializePage(response), response.ContinuationToken);
     }
 
     public virtual async ValueTask<(List<T> items, string? continuationToken)> GetItemsPaged<T>(IQueryable<T> query,
@@ -91,16 +81,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         if (response.Count == 0)
             return ([], response.ContinuationToken);
 
-        if (response.Resource is List<T> list)
-            return (list, response.ContinuationToken);
-
-        var items = new List<T>(response.Count);
-        foreach (T item in response)
-        {
-            items.Add(item);
-        }
-
-        return (items, response.ContinuationToken);
+        return (MaterializePage(response), response.ContinuationToken);
     }
 
     public virtual ValueTask<(List<TDocument> items, string? continuationToken)> GetItemsPaged(IQueryable<TDocument> query, int pageSize, string? continuation,

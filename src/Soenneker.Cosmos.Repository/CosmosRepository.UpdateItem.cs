@@ -61,7 +61,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: {method} ({type}): {id}", MethodUtil.Get(), typeof(TDocument).Name, item.Id);
+            CosmosRepositoryStatics.LogItem(Logger, MethodUtil.Get(), typeof(TDocument).Name, item.Id, null);
         }
 
         (string partitionKey, string documentId) = id.ToSplitId();
@@ -124,7 +124,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: {method} ({type}): {id}", MethodUtil.Get(), typeof(TDocument).Name, id);
+            CosmosRepositoryStatics.LogItem(Logger, MethodUtil.Get(), typeof(TDocument).Name, id, null);
         }
 
         (string partitionKey, string documentId) = id.ToSplitId();

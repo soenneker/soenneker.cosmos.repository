@@ -54,7 +54,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: {method} ({type}): {id}", MethodUtil.Get(), typeof(TDocument).Name, document.Id);
+            CosmosRepositoryStatics.LogItem(Logger, MethodUtil.Get(), typeof(TDocument).Name, document.Id, null);
         }
 
         return InternalAddItem(document, useQueue, excludeResponse, cancellationToken);

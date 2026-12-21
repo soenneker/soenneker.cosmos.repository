@@ -10,6 +10,7 @@ using Soenneker.Utils.Delay;
 using Soenneker.Utils.Method;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -64,6 +65,9 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken).NoSync();
 
+        // Queued operations share one snapshot independent of the caller's mutable list.
+        IReadOnlyList<PatchOperation> batchOperations = useQueue ? operations.ToArray() : operations;
+
         // Precompute delay once
         TimeSpan? timespanDelay = delayMs.HasValue ? TimeSpan.FromMilliseconds(delayMs.Value) : null;
 
@@ -73,7 +77,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                await PatchItemCore(GetRequiredId(item), operations, useQueue, container, cancellationToken: cancellationToken)
+                await PatchItemCore(GetRequiredId(item), batchOperations, useQueue, container, cancellationToken: cancellationToken)
                     .NoSync();
                 await DelayUtil.Delay(timespanDelay.Value, null, cancellationToken)
                                .NoSync();
@@ -85,7 +89,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                await PatchItemCore(GetRequiredId(item), operations, useQueue, container, cancellationToken: cancellationToken)
+                await PatchItemCore(GetRequiredId(item), batchOperations, useQueue, container, cancellationToken: cancellationToken)
                     .NoSync();
             }
         }
@@ -108,7 +112,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         return await PatchItemIfMatchWithContainer(container, id, operations, expectedETag, cancellationToken).NoSync();
     }
 
-    private async ValueTask<TDocument?> PatchItemCore(string id, List<PatchOperation> operations, bool useQueue,
+    private async ValueTask<TDocument?> PatchItemCore(string id, IReadOnlyList<PatchOperation> operations, bool useQueue,
         Microsoft.Azure.Cosmos.Container? resolvedContainer = null, CancellationToken cancellationToken = default)
     {
         if (_log && Logger.IsEnabled(LogLevel.Debug))
@@ -121,7 +125,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         if (useQueue)
         {
             // Snapshot ops so we don't retain caller's List/backing array.
-            PatchOperation[] ops = operations.Count == 0 ? [] : operations.ToArray();
+            PatchOperation[] ops = operations as PatchOperation[] ?? operations.ToArray();
 
             bool auditEnabled = AuditEnabled;
 

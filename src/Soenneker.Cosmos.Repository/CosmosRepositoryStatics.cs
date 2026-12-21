@@ -1,7 +1,14 @@
-﻿namespace Soenneker.Cosmos.Repository
+﻿using System;
+using Microsoft.Extensions.Logging;
+
+namespace Soenneker.Cosmos.Repository
 {
     internal static class CosmosRepositoryStatics
     {
+        public static readonly Action<ILogger, string?, string, string?, Exception?> LogItem =
+            LoggerMessage.Define<string?, string, string?>(LogLevel.Debug, default, "-- COSMOS: {method} ({type}): {id}",
+                new LogDefineOptions { SkipEnabledCheck = true });
+
         public static readonly string[] IdParameterNames =
         [
             "@i0","@i1","@i2","@i3","@i4","@i5","@i6","@i7","@i8","@i9",

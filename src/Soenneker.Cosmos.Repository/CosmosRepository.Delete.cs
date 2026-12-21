@@ -12,8 +12,10 @@ using Soenneker.Extensions.ValueTask;
 using Soenneker.Utils.Delay;
 using Soenneker.Utils.Method;
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -353,49 +355,58 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken)
             .NoSync();
 
-        var buckets = new Dictionary<string, List<string>>(Math.Min(ids.Count, 256), StringComparer.Ordinal);
-
-        for (var i = 0; i < ids.Count; i++)
+        int[] next = ArrayPool<int>.Shared.Rent(ids.Count);
+        try
         {
-            IdPartitionPair pair = ids[i];
-
-            if (!buckets.TryGetValue(pair.PartitionKey, out List<string>? bucket))
+            var groups = GroupDeleteIds(ids, out string[] documentIds, next);
+            foreach (var group in groups)
             {
-                bucket = new List<string>(Math.Min(batchSize, 16));
-                buckets[pair.PartitionKey] = bucket;
-            }
+                cancellationToken.ThrowIfCancellationRequested();
+                PartitionKey pk = new(group.Key);
+                int index = group.Value.First;
+                while (index >= 0)
+                {
+                    TransactionalBatch batch = container.CreateTransactionalBatch(pk);
+                    for (int i = 0; i < batchSize && index >= 0; i++)
+                    {
+                        batch = batch.DeleteItem(documentIds[index]);
+                        index = next[index];
+                    }
 
-            bucket.Add(pair.Id);
+                    await ExecuteDeleteBatch(batch, cancellationToken).NoSync();
+                }
+            }
         }
-
-        foreach (KeyValuePair<string, List<string>> kvp in buckets)
+        finally
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            PartitionKey pk = new(kvp.Key);
-            List<string> bucket = kvp.Value;
-
-            for (var start = 0; start < bucket.Count; start += batchSize)
-            {
-                int count = Math.Min(batchSize, bucket.Count - start);
-
-                await ExecuteDeleteBatch(container, pk, bucket, start, count, cancellationToken)
-                    .NoSync();
-            }
+            ArrayPool<int>.Shared.Return(next);
         }
     }
 
-    private static async ValueTask ExecuteDeleteBatch(Microsoft.Azure.Cosmos.Container container, PartitionKey partitionKey, List<string> ids, int start,
-        int count, CancellationToken cancellationToken)
+    private static Dictionary<string, (int First, int Last)> GroupDeleteIds(List<IdPartitionPair> ids, out string[] documentIds, int[] next)
     {
-        TransactionalBatch batch = container.CreateTransactionalBatch(partitionKey);
-
-        int end = start + count;
-        for (int i = start; i < end; i++)
+        // Snapshot the IDs before the first write. Each partition links indices in input order.
+        var groups = new Dictionary<string, (int First, int Last)>(Math.Min(ids.Count, 256), StringComparer.Ordinal);
+        documentIds = new string[ids.Count];
+        int index = 0;
+        foreach (IdPartitionPair pair in CollectionsMarshal.AsSpan(ids))
         {
-            batch = batch.DeleteItem(ids[i]);
+            ref var group = ref CollectionsMarshal.GetValueRefOrAddDefault(groups, pair.PartitionKey, out bool found);
+            if (found)
+                next[group.Last] = index;
+            else
+                group.First = index;
+
+            group.Last = index;
+            documentIds[index] = pair.Id;
+            next[index++] = -1;
         }
 
+        return groups;
+    }
+
+    private static async ValueTask ExecuteDeleteBatch(TransactionalBatch batch, CancellationToken cancellationToken)
+    {
         using TransactionalBatchResponse resp = await batch.ExecuteAsync(cancellationToken)
                                                            .NoSync();
 

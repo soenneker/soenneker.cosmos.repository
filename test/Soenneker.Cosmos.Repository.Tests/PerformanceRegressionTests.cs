@@ -15,6 +15,7 @@ using Soenneker.Cosmos.Container.Abstract;
 using Soenneker.Cosmos.Repository.Dtos;
 using Soenneker.Documents.Document;
 using Soenneker.Dtos.IdNamePair;
+using Soenneker.Dtos.IdPartitionPair;
 using Soenneker.Utils.BackgroundQueue.Abstract;
 using Soenneker.Utils.MemoryStream.Abstract;
 using Soenneker.Utils.UserContext.Abstract;
@@ -78,6 +79,63 @@ public partial class PerformanceRegressionTests
         Func<Task> invalid = async () => await repo.AddItemsParallel(documents, 0, cancellationToken: cancellationToken);
         await invalid.Should().ThrowAsync<ArgumentOutOfRangeException>();
         util.VerifyNoOtherCalls();
+    }
+
+    [Test]
+    public async ValueTask BatchedDeletesPreservePartitionAndItemOrder(CancellationToken cancellationToken)
+    {
+        var container = new Mock<Microsoft.Azure.Cosmos.Container>();
+        var batches = new List<string>();
+        var ids = new List<IdPartitionPair>
+        {
+            new() { PartitionKey = "a", Id = "1" }, new() { PartitionKey = "b", Id = "2" },
+            new() { PartitionKey = "a", Id = "3" }, new() { PartitionKey = "a", Id = "4" },
+            new() { PartitionKey = "b", Id = "5" }
+        };
+        container.Setup(c => c.CreateTransactionalBatch(It.IsAny<PartitionKey>())).Returns((PartitionKey key) =>
+        {
+            var batch = new Mock<TransactionalBatch>();
+            var items = new List<string>();
+            batch.Setup(b => b.DeleteItem(It.IsAny<string>(), It.IsAny<TransactionalBatchItemRequestOptions>()))
+                .Callback<string, TransactionalBatchItemRequestOptions?>((id, _) => items.Add(id))
+                .Returns(batch.Object);
+            batch.Setup(b => b.ExecuteAsync(cancellationToken)).Returns(() =>
+            {
+                batches.Add((key == new PartitionKey("a") ? "a" : "b") + ":" + string.Join(",", items));
+                ids.Clear();
+                return Task.FromResult(Mock.Of<TransactionalBatchResponse>(r => r.IsSuccessStatusCode));
+            });
+            return batch.Object;
+        });
+
+        await CreateRepository(container.Object).DeleteIdsBatched(ids, batchSize: 2, cancellationToken: cancellationToken);
+        batches.Should().Equal("a:1,3", "a:4", "b:2,5");
+    }
+
+    [Test]
+    public async ValueTask QueuedPatchBatchSharesOneSnapshotIndependentOfCaller(CancellationToken cancellationToken)
+    {
+        var queue = new Mock<IBackgroundQueue>();
+        var util = new Mock<ICosmosContainerUtil>();
+        util.Setup(u => u.Get("test", It.IsAny<CancellationToken>())).ReturnsAsync(Mock.Of<Microsoft.Azure.Cosmos.Container>());
+        var repository = new TestRepository(util.Object, backgroundQueue: queue.Object);
+        var documents = Enumerable.Range(0, 3).Select(i => new TestDocument { DocumentId = i.ToString(), PartitionKey = "pk" }).ToList();
+        PatchOperation operation = PatchOperation.Set("/updated", true);
+        var operations = new List<PatchOperation> { operation };
+
+        await repository.PatchItems(documents, operations, useQueue: true, cancellationToken: cancellationToken);
+        operations.Clear();
+
+        queue.Invocations.Count.Should().Be(documents.Count);
+        PatchOperation[]? first = null;
+        foreach (var invocation in queue.Invocations)
+        {
+            var state = (System.Runtime.CompilerServices.ITuple)invocation.Arguments[0]!;
+            var snapshot = (PatchOperation[])state[4]!;
+            first ??= snapshot;
+            snapshot.Should().BeSameAs(first);
+            snapshot.Should().ContainSingle().Which.Should().BeSameAs(operation);
+        }
     }
 
     [Test]

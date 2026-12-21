@@ -26,6 +26,20 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         await ExecuteOnFeedIterator(iterator, resultTask, cancellationToken).NoSync();
     }
 
+    private static List<T> MaterializePage<T>(FeedResponse<T> response)
+    {
+        IEnumerable<T> resource = response.Resource;
+        if (resource is List<T> list)
+            return list;
+        if (resource is ICollection<T> collection)
+            return new List<T>(collection);
+
+        var items = new List<T>(response.Count);
+        foreach (T item in response)
+            items.Add(item);
+        return items;
+    }
+
     /// <summary>
     /// Executes on Feed Iterator.
     /// </summary>
@@ -42,22 +56,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             cancellationToken.ThrowIfCancellationRequested();
 
             FeedResponse<T> response = await iterator.ReadNextAsync(cancellationToken).NoSync();
-            List<T> docs;
-
-            if (response.Resource is List<T> list)
-            {
-                docs = list;
-            }
-            else
-            {
-                docs = new List<T>(response.Count);
-
-                foreach (T item in response)
-                {
-                    docs.Add(item);
-                }
-            }
-
+            List<T> docs = MaterializePage(response);
             await resultTask(docs).NoSync();
         }
     }

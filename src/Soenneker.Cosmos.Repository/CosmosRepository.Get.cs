@@ -106,7 +106,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
                     ? documentId
                     : string.Concat(partitionKey, ":", documentId);
 
-                Logger.LogDebug("-- COSMOS: {method} ({type}): {id}", MethodUtil.Get(), typeof(TDocument).Name, logId);
+                CosmosRepositoryStatics.LogItem(Logger, MethodUtil.Get(), typeof(TDocument).Name, logId, null);
             }
 
             Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken).NoSync();

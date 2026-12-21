@@ -74,7 +74,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
             if (_log && Logger.IsEnabled(LogLevel.Debug))
             {
-                Logger.LogDebug("-- COSMOS: {method} ({type}): {id}", MethodUtil.Get(), typeof(TDocument).Name, itemId);
+                CosmosRepositoryStatics.LogItem(Logger, MethodUtil.Get(), typeof(TDocument).Name, itemId, null);
             }
 
             // Parse ID into partition key and document ID
@@ -186,7 +186,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             string itemId = item.Id!;
 
             if (state.Log && state.Self.Logger.IsEnabled(LogLevel.Debug))
-                state.Self.Logger.LogDebug("-- COSMOS: {method} ({type}): {id}", MethodUtil.Get(), typeof(TDocument).Name, itemId);
+                CosmosRepositoryStatics.LogItem(state.Self.Logger, MethodUtil.Get(), typeof(TDocument).Name, itemId, null);
 
             (string partitionKey, string documentId) = itemId.ToSplitId();
             ItemRequestOptions? options = state.ExcludeResponse ? CosmosRequestOptions.ExcludeResponse : null;
