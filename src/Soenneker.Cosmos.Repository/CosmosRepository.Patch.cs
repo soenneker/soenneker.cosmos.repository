@@ -116,7 +116,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         Microsoft.Azure.Cosmos.Container? resolvedContainer = null, CancellationToken cancellationToken = default)
     {
         if (_log && Logger.IsEnabled(LogLevel.Debug))
-            Logger.LogDebug("-- COSMOS: {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogOperation(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
 
         (string partitionKey, string documentId) = id.ToSplitId();
 
@@ -167,7 +167,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         IReadOnlyList<PatchOperation> operations, string expectedETag, CancellationToken cancellationToken)
     {
         if (_log && Logger.IsEnabled(LogLevel.Debug))
-            Logger.LogDebug("-- COSMOS: {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogOperation(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
 
         (string partitionKey, string documentId) = id.ToSplitId();
         var options = new PatchItemRequestOptions {IfMatchEtag = expectedETag};

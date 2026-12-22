@@ -24,8 +24,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         EnsureUnconditionalWriteAllowed(writeOptions);
         if (_log && Logger.IsEnabled(LogLevel.Warning))
         {
-            Logger.LogWarning("-- COSMOS: {method} ({type}) w/ {delayMs}ms delay between docs",
-                MethodUtil.Get(), typeof(TDocument).Name, delayMs.GetValueOrDefault());
+            CosmosRepositoryStatics.LogDelayWarning(Logger, MethodUtil.Get(), typeof(TDocument).Name, delayMs.GetValueOrDefault(), null);
         }
 
         TimeSpan? delay = delayMs.HasValue ? TimeSpan.FromMilliseconds(delayMs.Value) : null;
@@ -38,7 +37,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         await ExecuteOnGetItemsPaged(projected, async results =>
         {
             if (_log && Logger.IsEnabled(LogLevel.Debug))
-                Logger.LogDebug("Number of rows to be deleted in page: {rows}", results.Count);
+                CosmosRepositoryStatics.LogRows(Logger, results.Count, null);
 
             for (var i = 0; i < results.Count; i++)
             {
@@ -53,7 +52,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: Finished {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogFinished(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
         }
     }
 
@@ -63,8 +62,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         EnsureUnconditionalWriteAllowed(writeOptions);
         if (_log && Logger.IsEnabled(LogLevel.Warning))
         {
-            Logger.LogWarning("-- COSMOS: {method} ({type}) w/ {delayMs}ms delay between docs",
-                MethodUtil.Get(), typeof(TDocument).Name, delayMs.GetValueOrDefault());
+            CosmosRepositoryStatics.LogDelayWarning(Logger, MethodUtil.Get(), typeof(TDocument).Name, delayMs.GetValueOrDefault(), null);
         }
 
         TimeSpan? delay = delayMs.HasValue ? TimeSpan.FromMilliseconds(delayMs.Value) : null;
@@ -72,7 +70,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         await ExecuteOnGetItemsPaged(queryDefinition, pageSize, async results =>
         {
             if (_log && Logger.IsEnabled(LogLevel.Debug))
-                Logger.LogDebug("Number of rows to be deleted in page: {rows}", results.Count);
+                CosmosRepositoryStatics.LogRows(Logger, results.Count, null);
 
             for (var i = 0; i < results.Count; i++)
             {
@@ -87,7 +85,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: Finished {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogFinished(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
         }
     }
 

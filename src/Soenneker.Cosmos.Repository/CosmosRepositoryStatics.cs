@@ -5,6 +5,50 @@ namespace Soenneker.Cosmos.Repository
 {
     internal static class CosmosRepositoryStatics
     {
+        public static readonly Action<ILogger, string?, string, double, Exception?> LogDelay =
+            LoggerMessage.Define<string?, string, double>(LogLevel.Debug, default,
+                "-- COSMOS: {method} ({type}) w/ {delayMs}ms delay between docs");
+
+        public static readonly Action<ILogger, string?, string, Exception?> LogOperation =
+            LoggerMessage.Define<string?, string>(LogLevel.Debug, default,
+                "-- COSMOS: {method} ({type})");
+
+        public static readonly Action<ILogger, string?, string, Soenneker.Enums.CrudEventTypes.CrudEventType, string, Exception?> LogAudit =
+            LoggerMessage.Define<string?, string, Soenneker.Enums.CrudEventTypes.CrudEventType, string>(LogLevel.Debug, default,
+                "-- COSMOS: {method} ({type}): event {eventType}, entity {entityId}");
+
+        public static readonly Action<ILogger, string?, string, double, Exception?> LogDelayWarning =
+            LoggerMessage.Define<string?, string, double>(LogLevel.Warning, default,
+                "-- COSMOS: {method} ({type}) w/ {delayMs}ms delay between docs");
+
+        public static readonly Action<ILogger, string?, string, Exception?> LogFinished =
+            LoggerMessage.Define<string?, string>(LogLevel.Debug, default,
+                "-- COSMOS: Finished {method} ({type})");
+
+        public static readonly Action<ILogger, string?, string, Exception?> LogWarning =
+            LoggerMessage.Define<string?, string>(LogLevel.Warning, default,
+                "-- COSMOS: {method} ({type})");
+
+        public static readonly Action<ILogger, string?, string, string, string, Exception?> LogDeleteItem =
+            LoggerMessage.Define<string?, string, string, string>(LogLevel.Debug, default,
+                "-- COSMOS: {method} ({type}): DocID: {documentId}, PartitionKey: {partitionKey}");
+
+        public static readonly Action<ILogger, int, Exception?> LogRows =
+            LoggerMessage.Define<int>(LogLevel.Debug, default,
+                "Number of rows to be deleted in page: {rows}");
+
+        public static readonly Action<ILogger, string?, string, int, bool, string, Exception?> LogPagedQuery =
+            LoggerMessage.Define<string?, string, int, bool, string>(LogLevel.Debug, default,
+                "-- COSMOS: {method} ({type}): pageSize: {pageSize}, hasContinuationToken: {hasToken}, Query: {query}");
+
+        public static readonly Action<ILogger, string?, string, string, Exception?> LogQuery =
+            LoggerMessage.Define<string?, string, string>(LogLevel.Debug, default,
+                "-- COSMOS: {method} ({type}): {query}");
+
+        public static readonly Action<ILogger, string?, string, Exception?> LogLinqQuery =
+            LoggerMessage.Define<string?, string>(LogLevel.Debug, default,
+                "-- COSMOS: {method} ({type}): LINQ query");
+
         public static readonly Action<ILogger, string?, string, string?, Exception?> LogItem =
             LoggerMessage.Define<string?, string, string?>(LogLevel.Debug, default, "-- COSMOS: {method} ({type}): {id}",
                 new LogDefineOptions { SkipEnabledCheck = true });

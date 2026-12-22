@@ -21,8 +21,8 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: {method} ({type}) w/ {delayMs}ms delay between docs", MethodUtil.Get(), typeof(TDocument).Name,
-                delayMs.GetValueOrDefault());
+            CosmosRepositoryStatics.LogDelay(Logger, MethodUtil.Get(), typeof(TDocument).Name,
+                delayMs.GetValueOrDefault(), null);
         }
 
         Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken)
@@ -64,7 +64,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             return documents;
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
-            Logger.LogDebug("-- COSMOS: {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogOperation(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
 
         Microsoft.Azure.Cosmos.Container container = await Container(cancellationToken)
             .NoSync();

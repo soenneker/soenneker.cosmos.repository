@@ -81,8 +81,8 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         if (_auditLog && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: {method} ({type}): event {eventType}, entity {entityId}", MethodUtil.Get(), typeof(TDocument).Name,
-                eventType, entityId);
+            CosmosRepositoryStatics.LogAudit(Logger, MethodUtil.Get(), typeof(TDocument).Name,
+                eventType, entityId, null);
         }
 
         byte[] json = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(auditItem, _jsonOptions.GetTypeInfo(typeof(AuditDocument)));

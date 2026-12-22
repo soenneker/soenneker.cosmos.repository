@@ -106,7 +106,7 @@ public abstract partial class CosmosRepository<TDocument> : ICosmosRepository<TD
 
         string queryText = BuildQueryLogText(queryDefinition);
 
-        Logger.LogDebug("-- COSMOS: {method} ({type}): {query}", methodName, typeof(T).Name, queryText);
+        CosmosRepositoryStatics.LogQuery(Logger, methodName, typeof(T).Name, queryText, null);
     }
 
     private void LogQuery<T>(IQueryable query, string? methodName)
@@ -114,7 +114,7 @@ public abstract partial class CosmosRepository<TDocument> : ICosmosRepository<TD
         if (!_log || !Logger.IsEnabled(LogLevel.Debug))
             return;
 
-        Logger.LogDebug("-- COSMOS: {method} ({type}): LINQ query", methodName, typeof(T).Name);
+        CosmosRepositoryStatics.LogLinqQuery(Logger, methodName, typeof(T).Name, null);
     }
 
     private static string BuildQueryLogText(QueryDefinition queryDefinition) => queryDefinition.QueryText;

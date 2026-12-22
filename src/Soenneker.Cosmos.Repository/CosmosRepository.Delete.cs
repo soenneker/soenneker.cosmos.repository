@@ -49,8 +49,8 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
         CosmosWriteOptions? writeOptions = null, CancellationToken cancellationToken = default)
     {
         EnsureUnconditionalWriteAllowed(writeOptions);
-        Logger.LogWarning("-- COSMOS: {method} ({type}) w/ {delayMs}ms delay between docs", MethodUtil.Get(), typeof(TDocument).Name,
-            delayMs.GetValueOrDefault());
+        CosmosRepositoryStatics.LogDelayWarning(Logger, MethodUtil.Get(), typeof(TDocument).Name,
+            delayMs.GetValueOrDefault(), null);
 
         List<IdPartitionPair> ids = await GetAllIds(delayMs, cancellationToken: cancellationToken)
             .NoSync();
@@ -59,7 +59,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             .NoSync();
 
         if (Logger.IsEnabled(LogLevel.Debug))
-            Logger.LogDebug("-- COSMOS: Finished {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogFinished(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
     }
 
     public async ValueTask DeleteItems(IQueryable<TDocument> query, double? delayMs = null, bool useQueue = false,
@@ -67,7 +67,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         EnsureUnconditionalWriteAllowed(writeOptions);
         if (_log && Logger.IsEnabled(LogLevel.Warning))
-            Logger.LogWarning("-- COSMOS: {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogWarning(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
 
         List<IdPartitionPair> ids = await GetIds(query, delayMs, cancellationToken)
             .NoSync();
@@ -81,7 +81,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         EnsureUnconditionalWriteAllowed(writeOptions);
         if (_log && Logger.IsEnabled(LogLevel.Warning))
-            Logger.LogWarning("-- COSMOS: {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogWarning(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
 
         List<IdPartitionPair> ids = await GetIds(query, delayMs, cancellationToken)
             .NoSync();
@@ -112,8 +112,8 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: {method} ({type}) w/ {delayMs}ms delay between docs", MethodUtil.Get(), typeof(TDocument).Name,
-                delayMs.GetValueOrDefault());
+            CosmosRepositoryStatics.LogDelay(Logger, MethodUtil.Get(), typeof(TDocument).Name,
+                delayMs.GetValueOrDefault(), null);
         }
 
         TimeSpan? delay = delayMs.HasValue ? TimeSpan.FromMilliseconds(delayMs.Value) : null;
@@ -137,7 +137,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: Finished {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogFinished(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
         }
     }
 
@@ -163,7 +163,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
             return;
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
-            Logger.LogDebug("-- COSMOS: {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogOperation(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
 
         var executor = new ConcurrentProcessingExecutor(maxConcurrency, Logger);
 
@@ -182,7 +182,7 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
                       .NoSync();
 
         if (_log && Logger.IsEnabled(LogLevel.Debug))
-            Logger.LogDebug("-- COSMOS: Finished {method} ({type})", MethodUtil.Get(), typeof(TDocument).Name);
+            CosmosRepositoryStatics.LogFinished(Logger, MethodUtil.Get(), typeof(TDocument).Name, null);
     }
 
     /// <summary>
@@ -207,8 +207,8 @@ public abstract partial class CosmosRepository<TDocument> where TDocument : Docu
     {
         if (_log && Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug("-- COSMOS: {method} ({type}): DocID: {documentId}, PartitionKey: {partitionKey}", MethodUtil.Get(), typeof(TDocument).Name,
-                documentId, partitionKey);
+            CosmosRepositoryStatics.LogDeleteItem(Logger, MethodUtil.Get(), typeof(TDocument).Name,
+                documentId, partitionKey, null);
         }
 
         var pk = new PartitionKey(partitionKey);
