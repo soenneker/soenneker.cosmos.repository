@@ -54,7 +54,7 @@
         <PackageReference Include="Soenneker.Dtos.IdNamePair" Version="11.0.760" />
         <PackageReference Include="Soenneker.Dtos.IdPartitionPair" Version="11.0.766" />
         <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2585" />
-        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2879" />
+        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2880" />
         <PackageReference Include="Soenneker.Utils.Method" Version="11.0.481" />
         <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1909" />
     </ItemGroup>
