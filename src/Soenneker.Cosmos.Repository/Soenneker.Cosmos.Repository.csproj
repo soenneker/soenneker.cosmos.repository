@@ -47,14 +47,14 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.ConcurrentProcessing.Executor" Version="11.0.422" />
         <PackageReference Include="Soenneker.Constants.Data" Version="11.0.679" />
-        <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2700" />
+        <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2703" />
         <PackageReference Include="Soenneker.Cosmos.Linq" Version="11.0.35" />
         <PackageReference Include="Soenneker.Cosmos.RequestOptions" Version="11.0.206" />
         <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2708" />
         <PackageReference Include="Soenneker.Dtos.IdNamePair" Version="11.0.760" />
         <PackageReference Include="Soenneker.Dtos.IdPartitionPair" Version="11.0.766" />
         <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2585" />
-        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2878" />
+        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2879" />
         <PackageReference Include="Soenneker.Utils.Method" Version="11.0.481" />
         <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1908" />
     </ItemGroup>
