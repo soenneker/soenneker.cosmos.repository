@@ -50,12 +50,12 @@
         <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2704" />
         <PackageReference Include="Soenneker.Cosmos.Linq" Version="11.0.35" />
         <PackageReference Include="Soenneker.Cosmos.RequestOptions" Version="11.0.206" />
-        <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2708" />
+        <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2709" />
         <PackageReference Include="Soenneker.Dtos.IdNamePair" Version="11.0.760" />
         <PackageReference Include="Soenneker.Dtos.IdPartitionPair" Version="11.0.766" />
         <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2585" />
         <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2879" />
         <PackageReference Include="Soenneker.Utils.Method" Version="11.0.481" />
-        <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1908" />
+        <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1909" />
     </ItemGroup>
 </Project>
