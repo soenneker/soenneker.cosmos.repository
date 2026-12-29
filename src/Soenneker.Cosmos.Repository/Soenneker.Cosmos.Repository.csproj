@@ -56,6 +56,6 @@
         <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2586" />
         <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2880" />
         <PackageReference Include="Soenneker.Utils.Method" Version="11.0.482" />
-        <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1909" />
+        <PackageReference Include="Soenneker.Utils.UserContext" Version="11.0.1910" />
     </ItemGroup>
 </Project>
