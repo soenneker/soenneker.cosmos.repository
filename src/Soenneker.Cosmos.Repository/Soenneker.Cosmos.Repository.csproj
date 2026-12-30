@@ -50,7 +50,7 @@
         <PackageReference Include="Soenneker.Cosmos.Container" Version="11.0.2709" />
         <PackageReference Include="Soenneker.Cosmos.Linq" Version="11.0.36" />
         <PackageReference Include="Soenneker.Cosmos.RequestOptions" Version="11.0.207" />
-        <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2711" />
+        <PackageReference Include="Soenneker.Documents.Audit" Version="11.0.2712" />
         <PackageReference Include="Soenneker.Dtos.IdNamePair" Version="11.0.762" />
         <PackageReference Include="Soenneker.Dtos.IdPartitionPair" Version="11.0.766" />
         <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2587" />
